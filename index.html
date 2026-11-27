@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой таймер</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .timer {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        input {
+            width: 90px;
+            padding: 12px;
+            font-size: 18px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+        }
+
+        #display {
+            font-size: 55px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 25px 0;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        #start {
+            background: #28a745;
+        }
+
+        #pause {
+            background: #f0ad4e;
+        }
+
+        #reset {
+            background: #dc3545;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        #message {
+            margin-top: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="timer">
+
+        <h1>⏱️ Мой таймер</h1>
+
+        <div class="inputs">
+            <input type="number" id="minutes"
+                   placeholder="Мин" min="0" max="99" value="1">
+
+            <input type="number" id="seconds"
+                   placeholder="Сек" min="0" max="59" value="0">
+        </div>
+
+        <div id="display">01:00</div>
+
+        <div class="buttons">
+            <button id="start">Старт</button>
+            <button id="pause">Пауза</button>
+            <button id="reset">Сброс</button>
+        </div>
+
+        <p id="message">Установи время и нажми Старт</p>
+
+    </div>
+
+    <script>
+        // Получаем элементы страницы
+        const minutesInput = document.getElementById("minutes");
+        const secondsInput = document.getElementById("seconds");
+        const display = document.getElementById("display");
+        const message = document.getElementById("message");
+
+        const startButton = document.getElementById("start");
+        const pauseButton = document.getElementById("pause");
+        const resetButton = document.getElementById("reset");
+
+        // Переменные таймера
+        let timeLeft = 60;
+        let timer = null;
+
+        // Переводим секунды в формат ММ:СС
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+
+            display.textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+        }
+
+        // Запуск таймера
+        function startTimer() {
+            if (timer !== null) return;
+
+            if (timeLeft <= 0) {
+                timeLeft = Number(minutesInput.value) * 60 +
+                           Number(secondsInput.value);
+
+                if (timeLeft <= 0 || !Number.isFinite(timeLeft)) {
+                    message.textContent = "Установи время больше нуля!";
+                    return;
+                }
+
+                updateDisplay();
+            }
+
+            message.textContent = "Таймер работает!";
+
+            timer = setInterval(function() {
+                timeLeft--;
+
+                updateDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timer = null;
+                    message.textContent = "🎉 Время вышло!";
+                }
+
+            }, 1000);
+        }
+
+        // Пауза
+        function pauseTimer() {
+            clearInterval(timer);
+            timer = null;
+            message.textContent = "Таймер на паузе";
+        }
+
+        // Сброс
+        function resetTimer() {
+            clearInterval(timer);
+            timer = null;
+
+            timeLeft = Number(minutesInput.value) * 60 +
+                       Number(secondsInput.value);
+
+            if (!Number.isFinite(timeLeft) || timeLeft < 0) {
+                timeLeft = 0;
+            }
+
+            updateDisplay();
+            message.textContent = "Таймер сброшен";
+        }
+
+        // Обработчики кнопок
+        startButton.addEventListener("click", startTimer);
+        pauseButton.addEventListener("click", pauseTimer);
+        resetButton.addEventListener("click", resetTimer);
+
+        // Обновляем время при изменении полей
+        minutesInput.addEventListener("change", resetTimer);
+        secondsInput.addEventListener("change", resetTimer);
+
+        // Начальное отображение
+        updateDisplay();
+
+    </script>
+
+</body>
+</html>
